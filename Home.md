@@ -86,9 +86,7 @@ $ anno --read foo.pkl | jq ".content_type"
 | Move files w/o overhead          |           | X      | X        |
 | Low proba of collision           | X         | X      |          |
 
----
-
-# Usage
+## Usage
 - We can leverage multiple schemes depending on the desired trade-off.
 - The mapping file can store the technique as well, e.g.:
 ```python
@@ -101,20 +99,20 @@ $ anno --read foo.pkl | jq ".content_type"
 }
 ```
 
-# Schemes
+## Schemes
 
-## `FILE`
+### `FILE`
 - Use actual resolved file path.
 
-## `HASH`
+### `HASH`
 - Shell's `sha256` yields ~0.6s/GB.
 - https://github.com/BLAKE3-team/BLAKE3
 
-### Stress test (25GB file)
+#### Stress test (25GB file)
 - sha256: 118.565s
 - blake3: 81.091s (18.285s read + 62.806s processing)
 
-## `SAMPLE`
+### `SAMPLE`
 - Use first N bytes as PRNG seed
 - Use a sampler (based on this PRNG) that will yield M bytes from random locations of the file
 - Apply sha256 on this list of random bytes
