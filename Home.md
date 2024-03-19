@@ -78,9 +78,52 @@ $ anno --read foo.pkl | jq ".content_type"
 "{str: [ np.ndarray[2, 3] ]}"
 ```
 
-# `<id>`
+# `<id>` generation
 
-See #2.
+|                                  | `FILE` | `HASH` | `SAMPLE` |
+| :---                             | :---:     | :---:  | :---:    |
+| Support large files w/o overhead | X         |        | X        |
+| Move files w/o overhead          |           | X      | X        |
+| Low proba of collision           | X         | X      |          |
+
+---
+
+# Usage
+- We can leverage multiple schemes depending on the desired trade-off.
+- The mapping file can store the technique as well, e.g.:
+```python
+# $ANNO_DIR/.mapping.json
+{
+  "<id1>": {
+    "scheme": "FILE", # or "HASH" or "SAMPLING"
+    "realpath": "$HOME/workspace/foo.pkl",
+  }
+}
+```
+
+# Schemes
+
+## `FILE`
+- Use actual resolved file path.
+
+## `HASH`
+- Shell's `sha256` yields ~0.6s/GB.
+- https://github.com/BLAKE3-team/BLAKE3
+
+### Stress test (25GB file)
+- sha256: 118.565s
+- blake3: 81.091s (18.285s read + 62.806s processing)
+
+## `SAMPLE`
+- Use first N bytes as PRNG seed
+- Use a sampler (based on this PRNG) that will yield M bytes from random locations of the file
+- Apply sha256 on this list of random bytes
+
+**Drawbacks**
+- Sampling loses information if data changes in non-sampled regions.
+
+**Questions**
+- file size (can we accommodate large files by leveraging `f.seek`?)
 
 # Related
 - https://huggingface.co/docs/safetensors/index
