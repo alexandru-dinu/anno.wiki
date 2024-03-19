@@ -125,3 +125,4 @@ $ anno --read foo.pkl | jq ".content_type"
 
 # Related
 - https://huggingface.co/docs/safetensors/index
+- https://github.com/ggerganov/ggml/blob/master/docs/gguf.md#file-structure
